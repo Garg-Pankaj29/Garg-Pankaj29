@@ -15,9 +15,9 @@ jobs:
       - run: python3 room.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ROOM_NAME: "YOUR NAME"
+          ROOM_NAME: "PANKAJ"
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add room.svg
+          git add room.svg stats.svg
           git diff --cached --quiet || (git commit -m "chore: update pixel room" && git push)
