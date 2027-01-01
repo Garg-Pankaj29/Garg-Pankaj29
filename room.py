@@ -6,7 +6,7 @@ from xml.sax.saxutils import escape
 USER = os.getenv("GITHUB_REPOSITORY_OWNER", "your-username")
 NAME = os.getenv("ROOM_NAME") or USER
 LAT = os.getenv("LAT") or "30.704"   # default: New Delhi
-LON = os.getenv("LON") or "76.71"
+LON = os.getenv("LON") or "76.179"
 TOKEN = os.getenv("GITHUB_TOKEN")
 DEMO = "--demo" in sys.argv
 
@@ -133,6 +133,54 @@ def build():
     o += extras(day, code, now)
     return "".join(o) + "</svg>"
 
+def activity():
+    if DEMO:
+        return [320, 24, 410, 5, 14]
+    query = """query($u:String!){user(login:$u){contributionsCollection{
+      totalCommitContributions totalPullRequestContributions
+      contributionCalendar{totalContributions weeks{contributionDays{contributionCount}}}}}}"""
+    body = json.dumps({"query": query, "variables": {"u": USER}}).encode()
+    req = urllib.request.Request("https://api.github.com/graphql", data=body,
+        headers={"Authorization": f"Bearer {TOKEN}", "User-Agent": "pixel-room"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        c = json.load(r)["data"]["user"]["contributionsCollection"]
+    days = [d["contributionCount"] for w in c["contributionCalendar"]["weeks"] for d in w["contributionDays"]]
+    best = run = 0
+    for n in days:
+        run = run + 1 if n else 0
+        best = max(best, run)
+    current = 0
+    # today may still be empty, so that does not break the streak
+    for n in reversed(days if days[-1] else days[:-1]):
+        if not n:
+            break
+        current += 1
+    return [c["totalCommitContributions"], c["totalPullRequestContributions"],
+            c["contributionCalendar"]["totalContributions"], current, best]
+
+ICONS = [  # 5x5 pixel icons: commit, pull request, grid, flame, trophy
+    ["..#..", ".###.", "##.##", ".###.", "..#.."],
+    ["##.##", "#...#", "#...#", "#..##", "##.##"],
+    ["##.##", "##.##", ".....", "##.##", "##.##"],
+    ["..#..", ".##..", ".###.", "##.##", ".###."],
+    ["#####", "#####", ".###.", "..#..", ".###."],
+]
+
+def stats_card():
+    labels = ["COMMITS", "PULL REQS", "CONTRIBUTIONS", "STREAK (DAYS)", "BEST STREAK"]
+    o = ['<svg xmlns="http://www.w3.org/2000/svg" width="960" height="150" viewBox="0 0 960 150" font-family="monospace">',
+         rect(0, 0, 960, 150, "#0d1526", 'rx="12"')]
+    for i, (value, label) in enumerate(zip(activity(), labels)):
+        x = 96 + i * 192
+        for row, line in enumerate(ICONS[i]):
+            o += [rect(x - 15 + col * 6, 18 + row * 6, 6, 6, "#7ee2a8") for col, p in enumerate(line) if p == "#"]
+        o += [text(x, 91, str(value), 32, "#fff", 'text-anchor="middle" font-weight="bold"'),
+              text(x, 116, label, 13, "#aab", 'text-anchor="middle"')]
+    o.append(text(480, 140, "last 12 months", 11, "#667", 'text-anchor="middle"'))
+    return "".join(o) + "</svg>"
+
 if __name__ == "__main__":
     with open("room.svg", "w", encoding="utf-8") as f:
         f.write(build())
+    with open("stats.svg", "w", encoding="utf-8") as f:
+        f.write(stats_card())
