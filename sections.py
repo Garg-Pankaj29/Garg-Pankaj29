@@ -4,8 +4,14 @@ from room import DEMO, TOKEN, USER, get, rect, text
 
 # EDIT ME
 ABOUT = ["Second-year engineering student, India", "Python backend + application security", "Linux, networking, open source"]
-QUESTS = [("Security", "Break it, understand it, fix it"), ("Backend", "Python and FastAPI"),
-          ("Japanese", "One word closer every day"), ("Open Source", "Looking to collaborate")]
+QUESTS = [  # name, note, status
+    ("1. How My Machine Works", "How code runs, from fundamentals to advanced", "IN PROGRESS"),
+    ("2. AI", "Understand it well enough to use it well", "NEXT"),
+    ("3. Cybersecurity", "The goal", "FINAL QUEST"),
+    ("Side: Backend", "Python and FastAPI", "IN PROGRESS"),
+    ("Side: Japanese", "One word closer every day", "IN PROGRESS"),
+    ("Side: Open Source", "Looking to collaborate", "OPEN"),
+]
 
 BG, GREEN, GREY = "#0d1526", "#7ee2a8", "#9aa4bf"
 
@@ -22,11 +28,12 @@ def about():
 
 def quests():
     body = []
-    for i, (name, note) in enumerate(QUESTS):
+    for i, (name, note, status) in enumerate(QUESTS):
         y = 66 + i * 52
-        body += [rect(28, y, 904, 42, "#17223b", 'rx="6"'), rect(42, y + 13, 16, 16, GREEN),
-                 text(76, y + 27, name, 18, "#fff"), text(260, y + 27, note, 15, GREY),
-                 text(915, y + 27, "IN PROGRESS", 13, "#ffd84d", 'text-anchor="end"')]
+        color = {"IN PROGRESS": "#ffd84d", "FINAL QUEST": "#ff7d7d"}.get(status, GREY)
+        body += [rect(28, y, 904, 42, "#17223b", 'rx="6"'), rect(42, y + 13, 16, 16, color),
+                 text(72, y + 27, name, 17, "#fff"), text(340, y + 27, note, 14, GREY),
+                 text(915, y + 27, status, 13, color, 'text-anchor="end"')]
     save("quests.svg", "QUEST LOG", 66 + len(QUESTS) * 52 + 10, body)
 
 def icon(name, x, y):
