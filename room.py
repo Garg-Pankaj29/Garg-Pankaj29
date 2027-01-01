@@ -5,8 +5,8 @@ from xml.sax.saxutils import escape
 
 USER = os.getenv("GITHUB_REPOSITORY_OWNER", "your-username")
 NAME = os.getenv("ROOM_NAME") or USER
-LAT = os.getenv("LAT") or "30.704"   # default: New Delhi
-LON = os.getenv("LON") or "76.179"
+LAT = os.getenv("LAT") or "30.70"   # default: New Delhi
+LON = os.getenv("LON") or "76.17"
 TOKEN = os.getenv("GITHUB_TOKEN")
 DEMO = "--demo" in sys.argv
 
