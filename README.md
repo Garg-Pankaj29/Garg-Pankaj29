@@ -4,7 +4,7 @@
 
 ![GitHub stats](./stats.svg)
 
-![Quest log](./quests.svg)
+![Quest log](./quests.svg?v=2)
 
 ![Projects](./projects.svg)
 
